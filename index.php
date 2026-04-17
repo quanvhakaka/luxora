@@ -1,30 +1,17 @@
-<?php
+﻿<?php
 session_start();
 
 ob_start();
 
+header('Content-Type: text/html; charset=UTF-8');
+
 $currentCtrl = $_GET['ctrl'] ?? 'page';
 $currentAct = $_GET['act'] ?? 'home';
 $isHomePage = $currentCtrl === 'page' && $currentAct === 'home';
-$isAuthPage = $currentCtrl === 'user' && in_array($currentAct, ['login', 'register'], true);
-
-// Lấy danh sách ID sản phẩm yêu thích nếu đã đăng nhập
-$userFavoriteIds = [];
-if (isset($_SESSION['user'])) {
-    include_once "./Models/Favorite.php";
-    $favModel = new Favorite();
-    $favs = $favModel->getfavorite($_SESSION['user']['id']);
-    if ($favs) {
-        foreach ($favs as $f) {
-            $userFavoriteIds[] = $f['id'];
-        }
-    }
-}
 ?>
 <link rel="stylesheet" href="./public/css/style.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
-<?php if (!$isAuthPage): ?>
 <header class="luxora-header">
     <div class="luxora-topbar">
         <div class="luxora-topbar-inner luxora-topbar-rotator" data-topbar-rotator>
@@ -67,30 +54,32 @@ if (isset($_SESSION['user'])) {
                     </form>
                 </div>
 
-                <button class="luxora-icon-btn" onclick="window.location.href='?ctrl=favorite&act=showfavorite'" title="Sản phẩm yêu thích">
-                    <i class="<?= !empty($userFavoriteIds) ? 'fa-solid' : 'fa-regular' ?> fa-heart" style="<?= !empty($userFavoriteIds) ? 'color: #b13f25;' : '' ?>"></i>
-                    <?php if (count($userFavoriteIds) > 0): ?>
-                        <span class="cart-badge" style="background: #b13f25; right: -5px;"><?= count($userFavoriteIds) ?></span>
-                    <?php endif; ?>
+                <button class="luxora-icon-btn" onclick="window.location.href='?ctrl=favorite&act=showfavorite'">
+                    <i class="fa-regular fa-heart"></i>
                 </button>
 
-                <?php if (isset($_SESSION['user'])): ?>
-                    <div style="display:flex; align-items:center; gap:8px;">
-                        <button class="luxora-icon-btn" type="button" onclick="window.location.href='?ctrl=user&act=profile'" style="width:auto; padding:10px 14px; gap:8px;">
-                            <i class="fa-regular fa-user user-icon"></i>
-                            <span style="font-size:13px; font-weight:600; color:#8a6a3b; white-space:nowrap;">
-                                Xin chào, <?= htmlspecialchars($_SESSION['user']['ho_ten'] ?? 'Bạn', ENT_QUOTES, 'UTF-8') ?>
-                            </span>
-                        </button>
-                        <button class="luxora-icon-btn" type="button" onclick="window.location.href='?ctrl=user&act=logout'" title="Đăng xuất" style="background:#fef2f2; border-color:#fee2e2;">
-                            <i class="fa-solid fa-right-from-bracket" style="color:#ef4444;"></i>
-                        </button>
-                    </div>
-                <?php else: ?>
-                    <button class="luxora-icon-btn" type="button" onclick="window.location.href='?ctrl=user&act=login'">
+                <div class="user-menu-wrapper">
+                    <button class="luxora-icon-btn" type="button">
                         <i class="fa-regular fa-user user-icon"></i>
                     </button>
-                <?php endif; ?>
+
+                    <?php if (isset($_SESSION['user'])): ?>
+                        <div class="user-dropdown">
+                            <div class="user-info">
+                                <strong><?= $_SESSION['user']['ho_ten'] ?? 'Người dùng' ?></strong>
+                                <p><?= $_SESSION['user']['email'] ?? '' ?></p>
+                            </div>
+                            <a href="?ctrl=user&act=profile">Hồ sơ</a>
+                            <a href="?ctrl=order&act=orderHistory">Đơn hàng</a>
+                            <a href="?ctrl=user&act=logout" class="logout">Đăng xuất</a>
+                        </div>
+                    <?php else: ?>
+                        <div class="user-dropdown">
+                            <a href="?ctrl=user&act=login">Đăng nhập</a>
+                            <a href="?ctrl=user&act=register">Đăng ký</a>
+                        </div>
+                    <?php endif; ?>
+                </div>
 
                 <button onclick="window.location.href='?ctrl=cart&act=viewCart'" class="luxora-icon-btn cart-icon">
                     <i class="fa-solid fa-cart-shopping"></i>
@@ -106,59 +95,7 @@ if (isset($_SESSION['user'])) {
         <div class="luxora-nav-inner luxora-nav-hover">
             <div class="nav-has-panel">
                 <a href="?ctrl=product&act=list&type=watch">Thương hiệu</a>
-                <div class="nav-panel">
-                    <div class="nav-panel-grid nav-panel-grid-5">
-                        <div class="nav-panel-col">
-                            <h4>Các hãng bán chạy</h4>
-                            <a href="?ctrl=product&act=search&keyword=KOI">KOI</a>
-                            <a href="?ctrl=product&act=search&keyword=Saga">Saga</a>
-                            <a href="?ctrl=product&act=search&keyword=Seiko">Seiko</a>
-                            <a href="?ctrl=product&act=search&keyword=Citizen">Citizen</a>
-                            <a href="?ctrl=product&act=search&keyword=Orient">Orient</a>
-                        </div>
-                        <div class="nav-panel-col">
-                            <h4>Các hãng bán chạy</h4>
-                            <a href="?ctrl=product&act=search&keyword=Casio">Casio</a>
-                            <a href="?ctrl=product&act=search&keyword=Daniel Wellington">Daniel Wellington</a>
-                            <a href="?ctrl=product&act=search&keyword=G-Shock">G-Shock</a>
-                            <a href="?ctrl=product&act=search&keyword=Fossil">Fossil</a>
-                            <a href="?ctrl=product&act=search&keyword=SR">SR Watch</a>
-                        </div>
-                        <div class="nav-panel-col">
-                            <h4>Các dòng đặc biệt</h4>
-                            <a href="?ctrl=product&act=search&keyword=Limited">Phiên bản giới hạn</a>
-                            <a href="?ctrl=product&act=search&keyword=quan doi">Đồng hồ quân đội</a>
-                            <a href="?ctrl=product&act=search&keyword=dien tu">Đồng hồ điện tử</a>
-                            <a href="?ctrl=product&act=search&keyword=kim cuong">Đồng hồ đính kim cương</a>
-                            <a href="?ctrl=product&act=search&keyword=Nhat Ban">Đồng hồ Nhật Bản</a>
-                        </div>
-                        <div class="nav-panel-col">
-                            <h4>Swiss Made (Thụy Sỹ)</h4>
-                            <a href="?ctrl=product&act=search&keyword=Longines">Longines</a>
-                            <a href="?ctrl=product&act=search&keyword=Titoni">Titoni</a>
-                            <a href="?ctrl=product&act=search&keyword=Doxa">Doxa</a>
-                            <a href="?ctrl=product&act=search&keyword=Mathey-Tissot">Mathey-Tissot</a>
-                            <a href="?ctrl=product&act=search&keyword=Frederique Constant">Frederique Constant</a>
-                        </div>
-                        <div class="nav-panel-col">
-                            <h4>Bộ sưu tập nổi tiếng</h4>
-                            <a href="?ctrl=product&act=search&keyword=Airmaster">Titoni Airmaster</a>
-                            <a href="?ctrl=product&act=search&keyword=Moonphase">KOI Moonphase</a>
-                            <a href="?ctrl=product&act=search&keyword=Seiko 5">Seiko 5</a>
-                            <a href="?ctrl=product&act=search&keyword=Presage">Seiko Presage</a>
-                            <a href="?ctrl=product&act=search&keyword=Orient Star">Orient Star</a>
-                        </div>
-                        <a class="nav-panel-banner nav-panel-span-2" href="?ctrl=product&act=list&type=watch">
-                            <img src="public/img/banner_dongho.png" alt="Bộ sưu tập đồng hồ nổi bật">
-                            <div class="nav-panel-banner-overlay">
-                                <span class="nav-panel-kicker">Bộ sưu tập nổi bật</span>
-                                <h4>Đồng hồ chính hãng cho phong cách sang trọng hiện đại</h4>
-                                <p>Khám phá các mẫu đồng hồ mới với hình ảnh nổi bật và bố cục như một banner cao cấp.</p>
-                                <span class="nav-panel-btn">Xem bộ sưu tập</span>
-                            </div>
-                        </a>
-                    </div>
-                </div>
+                <?php include_once("./Views/user/partials/brandMegaPanel.php"); ?>
             </div>
 
             <div class="nav-has-panel">
@@ -167,43 +104,43 @@ if (isset($_SESSION['user'])) {
                     <div class="nav-panel-grid nav-panel-grid-5">
                         <div class="nav-panel-col">
                             <h4>Khoảng giá</h4>
-                            <a href="?ctrl=product&act=search&keyword=duoi-2tr">Dưới 2tr</a>
-                            <a href="?ctrl=product&act=search&keyword=2tr-3tr">2tr - 3tr</a>
-                            <a href="?ctrl=product&act=search&keyword=3tr-4tr">3tr - 4tr</a>
-                            <a href="?ctrl=product&act=search&keyword=4tr-5tr">4tr - 5tr</a>
-                            <a href="?ctrl=product&act=search&keyword=tren-5tr">Trên 5tr</a>
+                            <a href="?ctrl=product&act=list&type=men&price=under_2000000">Dưới 2tr</a>
+                            <a href="?ctrl=product&act=list&type=men&price=2000000_3000000">2tr - 3tr</a>
+                            <a href="?ctrl=product&act=list&type=men&price=3000000_4000000">3tr - 4tr</a>
+                            <a href="?ctrl=product&act=list&type=men&price=4000000_5000000">4tr - 5tr</a>
+                            <a href="?ctrl=product&act=list&type=men&price=over_5000000">Trên 5tr</a>
                         </div>
                         <div class="nav-panel-col">
                             <h4>Chất liệu dây</h4>
-                            <a href="?ctrl=product&act=search&keyword=day kim loai nam">Dây kim loại nam</a>
-                            <a href="?ctrl=product&act=search&keyword=day da nam">Dây da nam</a>
-                            <a href="?ctrl=product&act=search&keyword=day cao su nam">Dây cao su nam</a>
-                            <a href="?ctrl=product&act=search&keyword=day titanium nam">Dây Titanium nam</a>
-                            <a href="?ctrl=product&act=search&keyword=day vai nam">Dây vải nam</a>
+                            <a href="?ctrl=product&act=list&type=men&strap=kim_loai">Dây kim loại nam</a>
+                            <a href="?ctrl=product&act=list&type=men&strap=day_da">Dây da nam</a>
+                            <a href="?ctrl=product&act=list&type=men&strap=cao_su">Dây cao su nam</a>
+                            <a href="?ctrl=product&act=list&type=men&strap=titanium">Dây Titanium nam</a>
+                            <a href="?ctrl=product&act=list&type=men&strap=vai">Dây vải nam</a>
                         </div>
                         <div class="nav-panel-col">
                             <h4>Thương hiệu</h4>
-                            <a href="?ctrl=product&act=search&brand=KOI&category_id=1">KOI nam</a>
-                            <a href="?ctrl=product&act=search&brand=Casio&category_id=1">Casio nam</a>
-                            <a href="?ctrl=product&act=search&brand=Seiko&category_id=1">Seiko nam</a>
-                            <a href="?ctrl=product&act=search&brand=Citizen&category_id=1">Citizen nam</a>
-                            <a href="?ctrl=product&act=search&brand=Orient&category_id=1">Orient nam</a>
+                            <a href="?ctrl=product&act=list&type=men&brand=KOI">KOI nam</a>
+                            <a href="?ctrl=product&act=list&type=men&brand=Casio">Casio nam</a>
+                            <a href="?ctrl=product&act=list&type=men&brand=Seiko">Seiko nam</a>
+                            <a href="?ctrl=product&act=list&type=men&brand=Citizen">Citizen nam</a>
+                            <a href="?ctrl=product&act=list&type=men&brand=Orient">Orient nam</a>
                         </div>
                         <div class="nav-panel-col">
                             <h4>Swiss Made (Thụy Sỹ)</h4>
-                            <a href="?ctrl=product&act=search&brand=Longines&category_id=1">Longines nam</a>
-                            <a href="?ctrl=product&act=search&brand=Titoni&category_id=1">Titoni nam</a>
-                            <a href="?ctrl=product&act=search&brand=Doxa&category_id=1">Doxa nam</a>
-                            <a href="?ctrl=product&act=search&brand=Mathey-Tissot&category_id=1">Mathey-Tissot nam</a>
-                            <a href="?ctrl=product&act=search&brand=Certina&category_id=1">Certina nam</a>
+                            <a href="?ctrl=product&act=list&type=men&brand=Longines">Longines nam</a>
+                            <a href="?ctrl=product&act=list&type=men&brand=Titoni">Titoni nam</a>
+                            <a href="?ctrl=product&act=list&type=men&brand=Doxa">Doxa nam</a>
+                            <a href="?ctrl=product&act=list&type=men&brand=Mathey-Tissot">Mathey-Tissot nam</a>
+                            <a href="?ctrl=product&act=list&type=men&brand=Certina">Certina nam</a>
                         </div>
                         <div class="nav-panel-col">
                             <h4>Các dòng đặc biệt</h4>
-                            <a href="?ctrl=product&act=search&keyword=Nhat Ban nam">Đồng hồ Nhật Bản nam</a>
-                            <a href="?ctrl=product&act=search&keyword=sieu mong nam">Đồng hồ siêu mỏng nam</a>
-                            <a href="?ctrl=product&act=search&keyword=kim cuong nam">Đồng hồ kim cương nam</a>
-                            <a href="?ctrl=product&act=search&keyword=co nam">Đồng hồ cơ nam</a>
-                            <a href="?ctrl=product&act=search&keyword=vang 18k nam">Đồng hồ vàng 18K nam</a>
+                            <a href="?ctrl=product&act=list&type=men&keyword=Nhat%20Ban">Đồng hồ Nhật Bản nam</a>
+                            <a href="?ctrl=product&act=list&type=men&keyword=sieu%20mong">Đồng hồ siêu mỏng nam</a>
+                            <a href="?ctrl=product&act=list&type=men&keyword=kim%20cuong">Đồng hồ kim cương nam</a>
+                            <a href="?ctrl=product&act=list&type=men&keyword=co">Đồng hồ cơ nam</a>
+                            <a href="?ctrl=product&act=list&type=men&keyword=vang%2018k">Đồng hồ vàng 18K nam</a>
                         </div>
                     </div>
                 </div>
@@ -215,78 +152,78 @@ if (isset($_SESSION['user'])) {
                     <div class="nav-panel-grid nav-panel-grid-5">
                         <div class="nav-panel-col">
                             <h4>Khoảng giá</h4>
-                            <a href="?ctrl=product&act=search&keyword=duoi-2tr nu">Dưới 2tr</a>
-                            <a href="?ctrl=product&act=search&keyword=2tr-3tr nu">2tr - 3tr</a>
-                            <a href="?ctrl=product&act=search&keyword=3tr-4tr nu">3tr - 4tr</a>
-                            <a href="?ctrl=product&act=search&keyword=4tr-5tr nu">4tr - 5tr</a>
-                            <a href="?ctrl=product&act=search&keyword=tren-5tr nu">Trên 5tr</a>
+                            <a href="?ctrl=product&act=list&type=women&price=under_2000000">Dưới 2tr</a>
+                            <a href="?ctrl=product&act=list&type=women&price=2000000_3000000">2tr - 3tr</a>
+                            <a href="?ctrl=product&act=list&type=women&price=3000000_4000000">3tr - 4tr</a>
+                            <a href="?ctrl=product&act=list&type=women&price=4000000_5000000">4tr - 5tr</a>
+                            <a href="?ctrl=product&act=list&type=women&price=over_5000000">Trên 5tr</a>
                         </div>
                         <div class="nav-panel-col">
                             <h4>Chất liệu dây</h4>
-                            <a href="?ctrl=product&act=search&keyword=day kim loai nu">Dây kim loại nữ</a>
-                            <a href="?ctrl=product&act=search&keyword=day da nu">Dây da nữ</a>
-                            <a href="?ctrl=product&act=search&keyword=day luoi nu">Dây lưới nữ</a>
-                            <a href="?ctrl=product&act=search&keyword=day lac tay nu">Dây dạng lắc tay nữ</a>
-                            <a href="?ctrl=product&act=search&keyword=day vai nu">Dây vải nữ</a>
+                            <a href="?ctrl=product&act=list&type=women&strap=kim_loai">Dây kim loại nữ</a>
+                            <a href="?ctrl=product&act=list&type=women&strap=day_da">Dây da nữ</a>
+                            <a href="?ctrl=product&act=list&type=women&strap=luoi">Dây lưới nữ</a>
+                            <a href="?ctrl=product&act=list&type=women&strap=lac_tay">Dây dạng lắc tay nữ</a>
+                            <a href="?ctrl=product&act=list&type=women&strap=vai">Dây vải nữ</a>
                         </div>
                         <div class="nav-panel-col">
                             <h4>Thương hiệu</h4>
-                            <a href="?ctrl=product&act=search&brand=Saga&category_id=2">Saga nữ</a>
-                            <a href="?ctrl=product&act=search&brand=KOI&category_id=2">KOI nữ</a>
-                            <a href="?ctrl=product&act=search&brand=Casio&category_id=2">Casio nữ</a>
-                            <a href="?ctrl=product&act=search&brand=Citizen&category_id=2">Citizen nữ</a>
-                            <a href="?ctrl=product&act=search&brand=Daniel Wellington&category_id=2">Daniel Wellington nữ</a>
+                            <a href="?ctrl=product&act=list&type=women&brand=Saga">Saga nữ</a>
+                            <a href="?ctrl=product&act=list&type=women&brand=KOI">KOI nữ</a>
+                            <a href="?ctrl=product&act=list&type=women&brand=Casio">Casio nữ</a>
+                            <a href="?ctrl=product&act=list&type=women&brand=Citizen">Citizen nữ</a>
+                            <a href="?ctrl=product&act=list&type=women&brand=Daniel%20Wellington">Daniel Wellington nữ</a>
                         </div>
                         <div class="nav-panel-col">
                             <h4>Swiss Made (Thụy Sỹ)</h4>
-                            <a href="?ctrl=product&act=search&brand=Longines&category_id=2">Longines nữ</a>
-                            <a href="?ctrl=product&act=search&brand=Titoni&category_id=2">Titoni nữ</a>
-                            <a href="?ctrl=product&act=search&brand=Doxa&category_id=2">Doxa nữ</a>
-                            <a href="?ctrl=product&act=search&brand=Mathey-Tissot&category_id=2">Mathey-Tissot nữ</a>
-                            <a href="?ctrl=product&act=search&brand=Certina&category_id=2">Certina nữ</a>
+                            <a href="?ctrl=product&act=list&type=women&brand=Longines">Longines nữ</a>
+                            <a href="?ctrl=product&act=list&type=women&brand=Titoni">Titoni nữ</a>
+                            <a href="?ctrl=product&act=list&type=women&brand=Doxa">Doxa nữ</a>
+                            <a href="?ctrl=product&act=list&type=women&brand=Mathey-Tissot">Mathey-Tissot nữ</a>
+                            <a href="?ctrl=product&act=list&type=women&brand=Certina">Certina nữ</a>
                         </div>
                         <div class="nav-panel-col">
                             <h4>Các dòng đặc biệt</h4>
-                            <a href="?ctrl=product&act=search&keyword=Nhat Ban nu">Đồng hồ Nhật Bản nữ</a>
-                            <a href="?ctrl=product&act=search&keyword=kim cuong nu">Đồng hồ kim cương nữ</a>
-                            <a href="?ctrl=product&act=search&keyword=co nu">Đồng hồ cơ nữ</a>
-                            <a href="?ctrl=product&act=search&keyword=dinh da nu">Đồng hồ đính đá nữ</a>
-                            <a href="?ctrl=product&act=search&keyword=sieu mong nu">Đồng hồ siêu mỏng nữ</a>
+                            <a href="?ctrl=product&act=list&type=women&keyword=Nhat%20Ban">Đồng hồ Nhật Bản nữ</a>
+                            <a href="?ctrl=product&act=list&type=women&keyword=kim%20cuong">Đồng hồ kim cương nữ</a>
+                            <a href="?ctrl=product&act=list&type=women&keyword=co">Đồng hồ cơ nữ</a>
+                            <a href="?ctrl=product&act=list&type=women&keyword=dinh%20da">Đồng hồ đính đá nữ</a>
+                            <a href="?ctrl=product&act=list&type=women&keyword=sieu%20mong">Đồng hồ siêu mỏng nữ</a>
                         </div>
                     </div>
                 </div>
             </div>
 
             <div class="nav-has-panel">
-                <a href="?ctrl=product&act=search&keyword=cap%20doi">Cặp đôi</a>
+                <a href="?ctrl=product&act=list&type=couple">Cặp đôi</a>
                 <div class="nav-panel">
                     <div class="nav-panel-grid nav-panel-grid-4">
                         <div class="nav-panel-col">
                             <h4>Khoảng giá</h4>
-                            <a href="?ctrl=product&act=search&keyword=doi duoi 2tr">Dưới 2tr</a>
-                            <a href="?ctrl=product&act=search&keyword=doi 2tr-3tr">2tr - 3tr</a>
-                            <a href="?ctrl=product&act=search&keyword=doi 3tr-4tr">3tr - 4tr</a>
-                            <a href="?ctrl=product&act=search&keyword=doi 4tr-5tr">4tr - 5tr</a>
-                            <a href="?ctrl=product&act=search&keyword=doi tren 5tr">Trên 5tr</a>
+                            <a href="?ctrl=product&act=list&type=couple&price=under_2000000">Dưới 2tr</a>
+                            <a href="?ctrl=product&act=list&type=couple&price=2000000_3000000">2tr - 3tr</a>
+                            <a href="?ctrl=product&act=list&type=couple&price=3000000_4000000">3tr - 4tr</a>
+                            <a href="?ctrl=product&act=list&type=couple&price=4000000_5000000">4tr - 5tr</a>
+                            <a href="?ctrl=product&act=list&type=couple&price=over_5000000">Trên 5tr</a>
                         </div>
                         <div class="nav-panel-col">
                             <h4>Chất liệu dây</h4>
-                            <a href="?ctrl=product&act=search&keyword=day kim loai doi">Dây kim loại đôi</a>
-                            <a href="?ctrl=product&act=search&keyword=day da doi">Dây da đôi</a>
-                            <a href="?ctrl=product&act=search&keyword=day do mi doi">Dây đô mi đôi</a>
+                            <a href="?ctrl=product&act=list&type=couple&strap=kim_loai">Dây kim loại đôi</a>
+                            <a href="?ctrl=product&act=list&type=couple&strap=day_da">Dây da đôi</a>
+                            <a href="?ctrl=product&act=list&type=couple&strap=do_mi">Dây đô mi đôi</a>
                         </div>
                         <div class="nav-panel-col">
                             <h4>Thương hiệu</h4>
-                            <a href="?ctrl=product&act=search&brand=KOI&category_id=5">KOI đôi</a>
-                            <a href="?ctrl=product&act=search&brand=Titoni&category_id=5">Titoni đôi</a>
-                            <a href="?ctrl=product&act=search&brand=Doxa&category_id=5">Doxa đôi</a>
-                            <a href="?ctrl=product&act=search&brand=Casio&category_id=5">Casio đôi</a>
-                            <a href="?ctrl=product&act=search&brand=Citizen&category_id=5">Citizen đôi</a>
+                            <a href="?ctrl=product&act=list&type=couple&brand=KOI">KOI đôi</a>
+                            <a href="?ctrl=product&act=list&type=couple&brand=Titoni">Titoni đôi</a>
+                            <a href="?ctrl=product&act=list&type=couple&brand=Doxa">Doxa đôi</a>
+                            <a href="?ctrl=product&act=list&type=couple&brand=Casio">Casio đôi</a>
+                            <a href="?ctrl=product&act=list&type=couple&brand=Citizen">Citizen đôi</a>
                         </div>
                         <div class="nav-panel-col">
                             <h4>Các dòng đặc biệt</h4>
-                            <a href="?ctrl=product&act=search&keyword=Thuy Sy doi">Đồng hồ Thụy Sỹ đôi</a>
-                            <a href="?ctrl=product&act=search&keyword=Nhat Ban doi">Đồng hồ Nhật Bản đôi</a>
+                            <a href="?ctrl=product&act=list&type=couple&keyword=Thuy%20Sy">Đồng hồ Thụy Sỹ đôi</a>
+                            <a href="?ctrl=product&act=list&type=couple&keyword=Nhat%20Ban">Đồng hồ Nhật Bản đôi</a>
                         </div>
                     </div>
                 </div>
@@ -298,26 +235,26 @@ if (isset($_SESSION['user'])) {
                     <div class="nav-panel-grid nav-panel-grid-4">
                         <div class="nav-panel-col">
                             <h4>Trang sức</h4>
-                            <a href="?ctrl=product&act=search&keyword=Nhan">Nhẫn</a>
-                            <a href="?ctrl=product&act=search&keyword=Day chuyen">Dây chuyền</a>
-                            <a href="?ctrl=product&act=search&keyword=Vong tay">Vòng tay - Lắc tay</a>
-                            <a href="?ctrl=product&act=search&keyword=Hoa tai">Hoa tai</a>
-                            <a href="?ctrl=product&act=search&keyword=Mat day chuyen">Mặt dây chuyền</a>
+                            <a href="?ctrl=product&act=list&type=jewelry&keyword=Nhan">Nhẫn</a>
+                            <a href="?ctrl=product&act=list&type=jewelry&keyword=Day%20chuyen">Dây chuyền</a>
+                            <a href="?ctrl=product&act=list&type=jewelry&keyword=Vong%20tay">Vòng tay - Lắc tay</a>
+                            <a href="?ctrl=product&act=list&type=jewelry&keyword=Hoa%20tai">Hoa tai</a>
+                            <a href="?ctrl=product&act=list&type=jewelry&keyword=Mat%20day%20chuyen">Mặt dây chuyền</a>
                         </div>
                         <div class="nav-panel-col">
                             <h4>Trang sức bạc</h4>
-                            <a href="?ctrl=product&act=search&keyword=Nhan bac">Nhẫn bạc</a>
-                            <a href="?ctrl=product&act=search&keyword=Day chuyen bac">Dây chuyền bạc</a>
-                            <a href="?ctrl=product&act=search&keyword=Vong tay bac">Vòng tay - Lắc tay bạc</a>
-                            <a href="?ctrl=product&act=search&keyword=Hoa tai bac">Hoa tai bạc</a>
+                            <a href="?ctrl=product&act=list&type=jewelry&keyword=Nhan%20bac">Nhẫn bạc</a>
+                            <a href="?ctrl=product&act=list&type=jewelry&keyword=Day%20chuyen%20bac">Dây chuyền bạc</a>
+                            <a href="?ctrl=product&act=list&type=jewelry&keyword=Vong%20tay%20bac">Vòng tay - Lắc tay bạc</a>
+                            <a href="?ctrl=product&act=list&type=jewelry&keyword=Hoa%20tai%20bac">Hoa tai bạc</a>
                         </div>
                         <div class="nav-panel-col">
                             <h4>Thương hiệu</h4>
-                            <a href="?ctrl=product&act=search&keyword=Saga">Saga</a>
-                            <a href="?ctrl=product&act=search&keyword=Sokolov">Sokolov</a>
-                            <a href="?ctrl=product&act=search&keyword=Daniel Wellington">Daniel Wellington</a>
-                            <a href="?ctrl=product&act=search&keyword=PNJ">PNJ</a>
-                            <a href="?ctrl=product&act=search&keyword=DOJI">DOJI</a>
+                            <a href="?ctrl=product&act=list&type=jewelry&brand=Saga">Saga</a>
+                            <a href="?ctrl=product&act=list&type=jewelry&brand=Sokolov">Sokolov</a>
+                            <a href="?ctrl=product&act=list&type=jewelry&brand=Daniel%20Wellington">Daniel Wellington</a>
+                            <a href="?ctrl=product&act=list&type=jewelry&brand=PNJ">PNJ</a>
+                            <a href="?ctrl=product&act=list&type=jewelry&brand=DOJI">DOJI</a>
                         </div>
                         <div class="nav-panel-col nav-panel-feature">
                             <span class="nav-panel-kicker">Bộ sưu tập nổi bật</span>
@@ -335,32 +272,32 @@ if (isset($_SESSION['user'])) {
                     <div class="nav-panel-grid nav-panel-grid-4">
                         <div class="nav-panel-col">
                             <h4>Phụ kiện đồng hồ</h4>
-                            <a href="?ctrl=product&act=search&keyword=Hop dong ho">Hộp đồng hồ</a>
-                            <a href="?ctrl=product&act=search&keyword=Day dong ho">Dây đồng hồ</a>
-                            <a href="?ctrl=product&act=search&keyword=Hop xoay">Hộp xoay đồng hồ</a>
-                            <a href="?ctrl=product&act=search&keyword=Khoa day">Khóa dây thay thế</a>
-                            <a href="?ctrl=product&act=search&keyword=Kinh cuong luc">Kính cường lực đồng hồ</a>
+                            <a href="?ctrl=product&act=list&type=accessory&keyword=Hop%20dong%20ho">Hộp đồng hồ</a>
+                            <a href="?ctrl=product&act=list&type=accessory&keyword=Day%20dong%20ho">Dây đồng hồ</a>
+                            <a href="?ctrl=product&act=list&type=accessory&keyword=Hop%20xoay">Hộp xoay đồng hồ</a>
+                            <a href="?ctrl=product&act=list&type=accessory&keyword=Khoa%20day">Khóa dây thay thế</a>
+                            <a href="?ctrl=product&act=list&type=accessory&keyword=Kinh%20cuong%20luc">Kính cường lực đồng hồ</a>
                         </div>
                         <div class="nav-panel-col">
                             <h4>Thương hiệu</h4>
-                            <a href="?ctrl=product&act=search&keyword=Hirsch">Hirsch</a>
-                            <a href="?ctrl=product&act=search&keyword=Masamu">Masamu</a>
-                            <a href="?ctrl=product&act=search&keyword=Daniel Wellington">Daniel Wellington</a>
-                            <a href="?ctrl=product&act=search&keyword=Logo Luxora">Phụ kiện Logo Luxora</a>
+                            <a href="?ctrl=product&act=list&type=accessory&brand=Hirsch">Hirsch</a>
+                            <a href="?ctrl=product&act=list&type=accessory&brand=Masamu">Masamu</a>
+                            <a href="?ctrl=product&act=list&type=accessory&brand=Daniel%20Wellington">Daniel Wellington</a>
+                            <a href="?ctrl=product&act=list&type=accessory&keyword=Luxora">Phụ kiện LUXORA</a>
                         </div>
                         <div class="nav-panel-col">
                             <h4>Dịch vụ</h4>
-                            <a href="?ctrl=page&act=guarantee">Bảo hành sửa chữa</a>
-                            <a href="?ctrl=page&act=replacethebattery">Thay pin</a>
-                            <a href="?ctrl=page&act=polish">Đánh bóng</a>
-                            <a href="?ctrl=page&act=replaceglasses">Thay mặt kính</a>
-                            <a href="?ctrl=page&act=maintenance">Lau dầu và bảo dưỡng</a>
+                            <a href="?ctrl=page&act=serviceRepair">Bảo hành sửa chữa</a>
+                            <a href="?ctrl=page&act=serviceBattery#battery">Thay pin</a>
+                            <a href="?ctrl=page&act=serviceRepair#polish">Đánh bóng</a>
+                            <a href="?ctrl=page&act=serviceBattery#glass">Thay mặt kính</a>
+                            <a href="?ctrl=page&act=serviceBattery#oil">Lau dầu và bảo dưỡng</a>
                         </div>
                         <div class="nav-panel-col nav-panel-feature">
                             <span class="nav-panel-kicker">Dịch vụ tại cửa hàng</span>
                             <h4>Phụ kiện và chăm sóc đồng hồ trọn gói</h4>
                             <p>Từ dây da, hộp đựng đến thay pin và đánh bóng, mọi nhu cầu đều được hỗ trợ tại LUXORA.</p>
-                            <a href="?ctrl=page&act=contact" class="nav-panel-btn">Liên hệ tư vấn</a>
+                            <a href="?ctrl=page&act=serviceRepair" class="nav-panel-btn">Xem bảng giá</a>
                         </div>
                     </div>
                 </div>
@@ -435,7 +372,6 @@ if (isset($_SESSION['user'])) {
         </div>
     </nav>
 </header>
-<?php endif; ?>
 
 <?php if ($isHomePage): ?>
 <?php endif; ?>
@@ -465,7 +401,6 @@ if (isset($_GET['ctrl']) && isset($_GET['act'])) {
 }
 ?>
 
-<?php if (!$isAuthPage): ?>
 <footer class="footer" id="footer-contact">
     <div class="footer-container">
         <div class="footer-column footer-support">
@@ -517,16 +452,6 @@ if (isset($_GET['ctrl']) && isset($_GET['act'])) {
                 <li><a href="?ctrl=page&act=home">Tuyển dụng</a></li>
                 <li><a href="?ctrl=page&act=home">Dịch vụ bảo hành mở rộng</a></li>
             </ul>
-            <div class="footer-app-card">
-                <h4>Mua sắm dễ dàng - Ưu đãi ngập tràn cùng app LUXORA</h4>
-                <div class="footer-app-box">
-                    <div class="footer-qr">QR</div>
-                    <div class="footer-app-links">
-                        <a href="#" class="footer-app-btn"><i class="fa-brands fa-google-play"></i><span>Google Play</span></a>
-                        <a href="#" class="footer-app-btn"><i class="fa-brands fa-apple"></i><span>App Store</span></a>
-                    </div>
-                </div>
-            </div>
         </div>
 
         <div class="footer-column footer-connect">
@@ -557,13 +482,11 @@ if (isset($_GET['ctrl']) && isset($_GET['act'])) {
         </div>
     </div>
 </footer>
-<?php endif; ?>
 
 <?php
 ob_end_flush();
 ?>
 
-<?php if (!$isAuthPage): ?>
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     const rotator = document.querySelector('[data-topbar-rotator]');
@@ -581,4 +504,3 @@ document.addEventListener('DOMContentLoaded', function () {
     }, 3200);
 });
 </script>
-<?php endif; ?>
